@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crowd Density Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        html {
+            scrollbar-width: none; /* For Firefox */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #814793;
+            color: #F7FAFC;
+        }
+        body::-webkit-scrollbar {
+            display: none; /* For Chrome, Safari, and Opera */
+        }
+        .glass-card {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn {
+            transition: all 0.2s ease;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        .dfa-state {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem; /* Adjusted font size */
+            color: white;
+            border: 4px solid white;
+            transition: all 0.5s ease;
+            box-shadow: 0 0 20px rgba(0,0,0,0.4);
+            padding: 0.5rem; /* Added padding */
+            text-align: center; /* Center text */
+        }
+        .stack-item {
+            transition: all 0.3s ease-in-out;
+        }
+        .flow-step {
+            opacity: 0.5;
+            transition: opacity 0.5s ease;
+            filter: grayscale(80%);
+        }
+        .flow-step.active {
+            opacity: 1;
+            filter: grayscale(0%);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex flex-col items-center justify-center text-center p-4 relative">
+        <h2 class="text-3xl md:text-4xl font-bold tracking-wide text-cyan-300 mb-4">Strider: Stampede Prevention System</h2>
+        <h1 class="text-5xl md:text-7xl font-black tracking-tight leading-tight mb-4">
+            From Pixels to Predictions.
+        </h1>
+        <p class="text-xl md:text-2xl font-light text-gray-300 max-w-3xl">
+            Harnessing the power of Deep Learning and Automata Theory to prevent stampedes before they start.
+        </p>
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2">
+            <svg class="animate-bounce w-10 h-10 text-gray-300" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor">
+                <path d="M19 9l-7 7-7-7"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Interactive Section -->
+    <section class="py-20 px-4">
+        <div class="container mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12">How It Works</h2>
+
+            <!-- Flow Diagram -->
+            <div id="flow-diagram" class="flex flex-wrap md:flex-nowrap justify-center items-center gap-4 md:gap-2 lg:gap-4 mb-16">
+                <div class="flow-step p-4 text-center active">
+                    <div class="text-5xl mb-2">🎥</div>
+                    <p class="font-semibold text-sm">1. Video Input</p>
+                </div>
+                <div class="flow-step text-4xl text-gray-400 hidden md:block">→</div>
+                 <div class="flow-step p-4 text-center">
+                    <div class="text-5xl mb-2">🤖</div>
+                    <p class="font-semibold text-sm">2. Realtime AI Detection using YOLO</p>
+                </div>
+                <div class="flow-step text-4xl text-gray-400 hidden md:block">→</div>
+                <div class="flow-step p-4 text-center">
+                    <div class="text-5xl mb-2">🚦</div>
+                    <p class="font-semibold text-sm">3. Automata Analysis</p>
+                </div>
+                 <div class="flow-step text-4xl text-gray-400 hidden md:block">→</div>
+                <div class="flow-step p-4 text-center">
+                    <div class="text-5xl mb-2">🔔</div>
+                    <p class="font-semibold text-sm">4. Instant Alert</p>
+                </div>
+            </div>
+
+            <!-- DFA & PDA Modules -->
+            <div class="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                <!-- DFA Card -->
+                <div class="glass-card p-8 text-center">
+                    <h3 class="text-2xl font-bold mb-2">DFA Density Monitor</h3>
+                    <p class="text-gray-300 mb-6">Click to simulate crowd density changes.</p>
+                    <div class="flex justify-center items-center mb-6">
+                        <div id="dfa-display" class="dfa-state bg-green-500">SAFE</div>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button onclick="setDfaState('SAFE')" class="btn bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-full">Low</button>
+                        <button onclick="setDfaState('CROWDED')" class="btn bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-full">Medium</button>
+                        <button onclick="setDfaState('DANGEROUS')" class="btn bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-full">High</button>
+                    </div>
+                </div>
+
+                <!-- PDA Card -->
+                <div class="glass-card p-8 text-center">
+                    <h3 class="text-2xl font-bold mb-2">PDA Flow Checker</h3>
+                    <p class="text-gray-300 mb-6">Simulate people entering/exiting a zone.</p>
+                    <div class="flex justify-center gap-6 items-center">
+                        <div class="flex-1 space-y-4">
+                             <button onclick="pdaPush()" class="btn w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg">Enter</button>
+                             <button onclick="pdaPop()" class="btn w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-4 rounded-lg">Exit</button>
+                        </div>
+                        <div class="w-24 h-48 bg-black bg-opacity-30 rounded-lg p-2 flex flex-col-reverse relative" id="pda-stack">
+                           <!-- Stack items will be added here -->
+                           <div id="pda-alert" class="absolute -top-4 -right-4 text-3xl hidden">⚠️</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Results & CTA -->
+    <section class="py-20 px-4 text-center">
+        <div class="container mx-auto">
+            <div class="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto mb-12">
+                <div class="glass-card p-6">
+                    <p class="text-5xl font-extrabold text-cyan-300">32</p>
+                    <p class="text-lg font-semibold">Frames Per Second</p>
+                </div>
+                <div class="glass-card p-6">
+                    <p class="text-5xl font-extrabold text-cyan-300">&lt;1s</p>
+                    <p class="text-lg font-semibold">Total Latency</p>
+                </div>
+            </div>
+            <p class="max-w-xl mx-auto text-lg text-gray-300 mb-8">
+                Privacy-focused, real-time, and open-source. Explore the code behind the innovation.
+            </p>
+            <a href="https://github.com/IAnuragMahapatra/Crowd-Analysis" target="_blank" rel="noopener noreferrer" class="btn bg-cyan-400 hover:bg-cyan-500 text-gray-900 font-bold py-4 px-10 rounded-full text-lg">
+                View on GitHub
+            </a>
+        </div>
+    </section>
+
+    <footer class="text-center py-8">
+        <p class="text-gray-300 opacity-50">&copy; 2025 Anurag Mahapatra | VSSUT</p>
+    </footer>
+
+    <script>
+        // --- Flow Diagram Animation ---
+        const flowSteps = document.querySelectorAll('.flow-step');
+        let currentStep = 0;
+        setInterval(() => {
+            flowSteps.forEach(step => step.classList.remove('active'));
+            currentStep = (currentStep + 1) % flowSteps.length;
+            flowSteps[currentStep].classList.add('active');
+        }, 1500); // Animation speed increased
+
+        // --- DFA State Logic ---
+        const dfaDisplay = document.getElementById('dfa-display');
+        const dfaStates = {
+            'SAFE': { text: 'SAFE', color: 'bg-green-500' },
+            'CROWDED': { text: 'CROWDED', color: 'bg-yellow-500' },
+            'DANGEROUS': { text: 'DANGEROUS', color: 'bg-red-600' }
+        };
+
+        function setDfaState(state) {
+            dfaDisplay.className = 'dfa-state ' + dfaStates[state].color;
+            dfaDisplay.textContent = dfaStates[state].text;
+        }
+
+        // --- PDA Stack Logic ---
+        const stackContainer = document.getElementById('pda-stack');
+        const pdaAlert = document.getElementById('pda-alert');
+        let stackCount = 2;
+
+        function updatePdaStack() {
+            stackContainer.innerHTML = '';
+             const pdaAlertDiv = document.createElement('div');
+             pdaAlertDiv.id = 'pda-alert';
+             pdaAlertDiv.className = 'absolute -top-4 -right-4 text-3xl' + (stackCount > 8 ? '' : ' hidden');
+             pdaAlertDiv.textContent = '⚠️';
+             stackContainer.appendChild(pdaAlertDiv);
+
+            for(let i = 0; i < stackCount; i++) {
+                const stackDiv = document.createElement('div');
+                stackDiv.className = 'stack-item bg-blue-500 rounded h-4 mb-1';
+                stackContainer.appendChild(stackDiv);
+            }
+        }
+
+        function pdaPush() {
+            if (stackCount < 10) {
+                stackCount++;
+                updatePdaStack();
+            }
+        }
+
+        function pdaPop() {
+            if (stackCount > 0) {
+                stackCount--;
+                updatePdaStack();
+            }
+        }
+        
+        // Initial state
+        updatePdaStack();
+    </script>
+
+</body>
+</html>
